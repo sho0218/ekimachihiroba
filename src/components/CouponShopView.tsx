@@ -38,12 +38,14 @@ export const CouponShopView: React.FC<CouponShopViewProps> = ({
     return cp.category === filterCategory;
   });
 
-  const handleUnlock = (coupon: Coupon) => {
-    if (user.points < coupon.costPoints) {
+ const handleUnlock = (coupon: Coupon) => {
+    const currentCouponPoints = user.couponPoints ?? user.points;
+    if (currentCouponPoints < coupon.costPoints) {
       setUnlockError('ポイントが足りません！駅待ちクイズや写真投稿でポイントをためてね。');
       setTimeout(() => setUnlockError(null), 4000);
       return;
     }
+   
     setUnlockError(null);
     onUnlockCoupon(coupon.id);
     confetti({
@@ -52,7 +54,6 @@ export const CouponShopView: React.FC<CouponShopViewProps> = ({
       origin: { y: 0.6 },
     });
   };
-
   const handleOpenUseModal = (coupon: Coupon) => {
     setActiveModalCoupon(coupon);
     setIsConfirmingUse(false);
@@ -90,7 +91,7 @@ export const CouponShopView: React.FC<CouponShopViewProps> = ({
 
           <div className="mt-4 inline-flex items-center bg-black/25 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-white/20 text-xs">
             <span className="text-emerald-200">あなたの所持ポイント:</span>
-            <span className="font-black text-sm ml-1 text-white">{user.points} pt</span>
+            <span className="font-black text-sm ml-1 text-white">{(user.couponPoints ?? user.points).toLocaleString()} pt</span>
           </div>
         </div>
       </div>
@@ -197,9 +198,9 @@ export const CouponShopView: React.FC<CouponShopViewProps> = ({
                 <button
                   id={`unlock-coupon-btn-${coupon.id}`}
                   onClick={() => handleUnlock(coupon)}
-                  disabled={user.points < coupon.costPoints}
+                 disabled={(user.couponPoints ?? user.points) < coupon.costPoints}
                   className={`w-full py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
-                    user.points >= coupon.costPoints
+                    (user.couponPoints ?? user.points) >= coupon.costPoints
                       ? 'bg-orange-600 hover:bg-orange-700 text-white shadow-xs active:scale-95'
                       : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                   }`}

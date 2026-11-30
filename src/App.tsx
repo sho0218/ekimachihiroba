@@ -70,48 +70,49 @@ export default function App() {
     }, 3000);
   };
 
-  // Add Points helper
-  const addPoints = (amount: number, reason?: string) => {
-    setUser((prev) => {
-      const nextPoints = prev.points + amount;
-      const nextLevel = Math.floor(nextPoints / 100) + 1;
-      const updated = {
-        ...prev,
-        points: nextPoints,
-        level: Math.max(prev.level, nextLevel),
-      };
-      saveUserProfile(updated);
-      return updated;
-    });
+  // ガチャpt / クーポンpt を別々に増減するヘルパー
+const addRewardPoints = (
+  gachaDelta: number,
+  couponDelta: number,
+  reason?: string
+) => {
+  setUser((prev) => {
+    const currentGacha = prev.gachaPoints ?? prev.points;
+    const currentCoupon = prev.couponPoints ?? prev.points;
+    const nextGacha = Math.max(0, currentGacha + gachaDelta);
+    const nextCoupon = Math.max(0, currentCoupon + couponDelta);
 
-    if (reason) {
-      showToast(`+${amount} pt 獲得！「${reason}」`);
-    } else {
-      showToast(`+${amount} pt 獲得！`);
-    }
-  };
+    const addedTotal = Math.max(0, gachaDelta) + Math.max(0, couponDelta);
+    const nextPoints = prev.points + addedTotal;
+    const nextLevel = Math.floor(nextPoints / 100) + 1;
 
-  // Station Check-In handler (Once per day per station)
-  const handleCheckIn = (): boolean => {
-    const todayStr = getTodayDateString();
+    const updated: UserProfile = {
+      ...prev,
+      points: nextPoints,
+      gachaPoints: nextGacha,
+      couponPoints: nextCoupon,
+      level: Math.max(prev.level, nextLevel),
+    };
+    saveUserProfile(updated);
+    return updated;
+  });
 
-    // Check if user already checked in at this specific station today
-    if (user.stationCheckIns?.[activeStationId] === todayStr) {
-      showToast(`本日はすでに${currentStation.name}にチェックイン済みです（各駅1日1回）`);
-      return false;
-    }
+  const notices: string[] = [];
+  if (gachaDelta !== 0) {
+    notices.push(`ガチャ ${gachaDelta > 0 ? `+${gachaDelta}` : gachaDelta}pt`);
+  }
+  if (couponDelta !== 0) {
+    notices.push(`クーポン ${couponDelta > 0 ? `+${couponDelta}` : couponDelta}pt`);
+  }
+  const summary = notices.join(' / ');
+  showToast(reason ? `${summary} 獲得！「${reason}」` : `${summary} 獲得！`);
+};
 
-    const yesterdayStr = getYesterdayDateString();
-    let nextStreak = user.streakDays;
-    if (user.lastCheckInDate === yesterdayStr) {
-      nextStreak += 1;
-    } else if (!user.lastCheckInDate) {
-      nextStreak = Math.max(1, user.streakDays);
-    } else if (user.lastCheckInDate !== todayStr) {
-      nextStreak = 1;
-    }
-
-    addPoints(30, `${currentStation.name} にチェックイン`);
+// Station Check-In handler (Once per day per station)
+const handleCheckIn = (): boolean => {
+  ...
+  // チェックインで ガチャ +25pt / クーポン +10pt を付与
+  addRewardPoints(25, 10, `${currentStation.name} にチェックイン`);
     setUser((prev) => {
       const updated: UserProfile = {
         ...prev,
@@ -241,11 +242,12 @@ export default function App() {
   // Pull Gacha handler
   const handlePullGacha = (): DigitalCard | null => {
     const GACHA_COST = 100;
-    if (user.points < GACHA_COST) return null;
+    if (gachaPoints < GACHA_COST) return null;
 
     // Deduct points
     setUser((prev) => {
-      const updated = { ...prev, points: prev.points - GACHA_COST };
+     const baseGachaPoints = prev.gachaPoints ?? prev.points;
+     const updated = { ...prev, gachaPoints: baseGachaPoints - GACHA_COST };
       saveUserProfile(updated);
       return updated;
     });
@@ -261,7 +263,8 @@ export default function App() {
     if (pickedCard.acquired) {
       showToast(`「${pickedCard.title}」を重複獲得！ボーナス +20pt`);
       setUser((prev) => {
-        const updated = { ...prev, points: prev.points + 20 };
+        const baseGachaPoints = prev.gachaPoints ?? 0;
+        const updated = { ...prev, gachaPoints: baseGachaPoints + 20 };
         saveUserProfile(updated);
         return updated;
       });
@@ -282,10 +285,11 @@ export default function App() {
   // Unlock Coupon
   const handleUnlockCoupon = (couponId: string) => {
     const target = coupons.find((c) => c.id === couponId);
-    if (!target || user.points < target.costPoints) return;
+    if (!target || currentCouponPoints < target.costPoints) return;
 
     setUser((prev) => {
-      const updated = { ...prev, points: prev.points - target.costPoints };
+      const baseCouponPoints = prev.couponPoints ?? prev.points;
+      const updated = { ...prev,couponPoints: baseCouponPoints - target.costPoints };
       saveUserProfile(updated);
       return updated;
     });

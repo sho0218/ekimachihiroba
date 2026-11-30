@@ -181,7 +181,7 @@ const handleCheckIn = (): boolean => {
     setQuests((prev) => {
       const next = prev.map((q) => {
         if (q.id === 'q5' && !q.completed) {
-          addPoints(q.rewardPoints, 'チャットで挨拶ミッション');
+          addRewardPoints(q.rewardPoints, q.rewardPoints, 'チャットで挨拶ミッション');
           return { ...q, progress: 1, completed: true };
         }
         return q;
@@ -206,7 +206,7 @@ const handleCheckIn = (): boolean => {
     setPosts(nextPosts);
     savePosts(nextPosts);
 
-    addPoints(50, '写真・口コミ投稿');
+    addRewardPoints(50, 50, '写真・口コミ投稿');
 
     // Update photo quest
     setQuests((prev) => {
@@ -245,7 +245,7 @@ const handleCheckIn = (): boolean => {
     setQuests((prev) => {
       const target = prev.find((q) => q.id === questId);
       if (target && !target.completed) {
-        addPoints(target.rewardPoints, target.title);
+        addRewardPoints(target.rewardPoints, target.rewardPoints, target.title);
       }
       const next = prev.map((q) => (q.id === questId ? { ...q, completed: true, progress: q.total } : q));
       saveQuests(next);
@@ -256,8 +256,11 @@ const handleCheckIn = (): boolean => {
   // Pull Gacha handler
   const handlePullGacha = (): DigitalCard | null => {
     const GACHA_COST = 100;
-    if (gachaPoints < GACHA_COST) return null;
-
+    const currentGachaPoints = user.gachaPoints ?? user.points;
+  if (currentGachaPoints < GACHA_COST) {
+    showToast('カードポイントが足りません（必要: 100pt）');
+    return null;
+  }
     // Deduct points
     setUser((prev) => {
      const baseGachaPoints = prev.gachaPoints ?? prev.points;
@@ -299,8 +302,13 @@ const handleCheckIn = (): boolean => {
   // Unlock Coupon
   const handleUnlockCoupon = (couponId: string) => {
     const target = coupons.find((c) => c.id === couponId);
-    if (!target || currentCouponPoints < target.costPoints) return;
+    if (!target) return;
 
+    const currentCouponPoints = user.couponPoints ?? user.points;
+    if (currentCouponPoints < target.costPoints) {
+      showToast(`クーポンポイントが足りません（必要: ${target.costPoints}pt）`);
+      return;
+    }
     setUser((prev) => {
       const baseCouponPoints = prev.couponPoints ?? prev.points;
       const updated = { ...prev,couponPoints: baseCouponPoints - target.costPoints };

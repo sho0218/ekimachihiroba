@@ -53,16 +53,32 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{user.streakDays}日</span>
           </div>
 
-          {/* Points Chip */}
-          <button
-            id="user-points-badge"
-            onClick={onOpenProfileModal}
-            className="flex items-center space-x-1 bg-linear-to-r from-amber-400/20 to-orange-400/20 hover:from-amber-400/30 hover:to-orange-400/30 border border-amber-300/80 px-2.5 py-1 rounded-full text-xs font-bold text-amber-900 transition-all cursor-pointer shadow-2xs active:scale-95"
-            title="所持ポイント（タップで詳細）"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-500 shrink-0" />
-            <span className="tabular-nums">{user.points.toLocaleString()} pt</span>
-          </button>
+        {/* Points Chips (Card & Coupon) */}
+        <div className="flex items-center space-x-1">
+        <button
+          id="user-card-points-badge"
+          onClick={onOpenProfileModal}
+          className="flex items-center space-x-1 bg-linear-to-r from-amber-400/20 to-orange-400/20 hover:from-amber-400/30 hover:to-orange-400/30 border border-amber-300/80 px-2 py-1 rounded-full text-[11px] font-bold text-amber-900 transition-all cursor-pointer shadow-2xs active:scale-95"
+          title="カードポイント（タップで詳細）"
+        >
+          <Sparkles className="w-3 h-3 text-amber-600 fill-amber-500 shrink-0" />
+          <span className="tabular-nums">
+            カード {(user.gachaPoints ?? user.points).toLocaleString()} pt
+          </span>
+        </button>
+
+        <button
+          id="user-coupon-points-badge"
+          onClick={onOpenProfileModal}
+          className="flex items-center space-x-1 bg-orange-50 hover:bg-orange-100/80 border border-orange-300/80 px-2 py-1 rounded-full text-[11px] font-bold text-orange-900 transition-all cursor-pointer shadow-2xs active:scale-95"
+          title="クーポンポイント（タップで詳細）"
+        >
+          <Award className="w-3 h-3 text-orange-600 shrink-0" />
+          <span className="tabular-nums">
+            クーポン {(user.couponPoints ?? user.points).toLocaleString()} pt
+          </span>
+        </button>
+      </div>
 
           {/* Avatar & Profile Button */}
           <button

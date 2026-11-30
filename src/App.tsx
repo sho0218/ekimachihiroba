@@ -110,7 +110,6 @@ const addRewardPoints = (
 
 // Station Check-In handler (Once per day per station)
 const handleCheckIn = (): boolean => {
-  ...
   // チェックインで ガチャ +25pt / クーポン +10pt を付与
   addRewardPoints(25, 10, `${currentStation.name} にチェックイン`);
     setUser((prev) => {

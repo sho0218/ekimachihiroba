@@ -111,6 +111,21 @@ const addRewardPoints = (
 // Station Check-In handler (Once per day per station)
 const handleCheckIn = (): boolean => {
   // チェックインで ガチャ +25pt / クーポン +10pt を付与
+  const todayStr = getTodayDateString();
+    if (user.stationCheckIns?.[activeStationId] === todayStr) {
+      showToast(`本日はすでに${currentStation.name}にチェックイン済みです（各駅1日1回）`);
+      return false;
+    }
+
+    const yesterdayStr = getYesterdayDateString();
+    let nextStreak = user.streakDays;
+    if (user.lastCheckInDate === yesterdayStr) {
+      nextStreak += 1;
+    } else if (!user.lastCheckInDate) {
+      nextStreak = Math.max(1, user.streakDays);
+    } else if (user.lastCheckInDate !== todayStr) {
+      nextStreak = 1;
+    }
   addRewardPoints(25, 10, `${currentStation.name} にチェックイン`);
     setUser((prev) => {
       const updated: UserProfile = {

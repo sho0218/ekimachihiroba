@@ -40,7 +40,8 @@ export const CardGachaView: React.FC<CardGachaViewProps> = ({
   const GACHA_COST = 100;
 
   const handlePullClick = () => {
-    if (user.points < GACHA_COST) {
+    const currentGachaPoints = user.gachaPoints ?? user.points;
+    if (currentGachaPoints < GACHA_COST) {
       setErrorMessage('ポイントが足りません！駅へのチェックインやクイズ、写真投稿でポイントをためてね。（必要: 100 pt）');
       setTimeout(() => setErrorMessage(null), 4000);
       return;
@@ -147,17 +148,17 @@ export const CardGachaView: React.FC<CardGachaViewProps> = ({
           {/* Gacha Pull Box */}
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 text-center shrink-0 w-full sm:w-64">
             <div className="text-xs text-amber-200 font-medium mb-1">
-              あなたの所持ポイント: <span className="font-bold text-white text-sm">{user.points} pt</span>
+              あなたの所持ポイント: <span className="font-bold text-white text-sm">{(user.gachaPoints ?? user.points).toLocaleString()} pt</span>
             </div>
 
             <button
               id="gacha-pull-button"
-              disabled={isPulling || user.points < GACHA_COST}
+              disabled={isPulling || (user.gachaPoints ?? user.points) < GACHA_COST}
               onClick={handlePullClick}
               className={`w-full py-3 px-4 rounded-xl font-black text-sm transition-all shadow-lg cursor-pointer flex items-center justify-center space-x-2 ${
                 isPulling
                   ? 'bg-purple-700 text-purple-200 animate-pulse'
-                  : user.points >= GACHA_COST
+                  : (user.gachaPoints ?? user.points) >= GACHA_COST
                   ? 'bg-linear-to-r from-amber-400 via-orange-500 to-pink-500 hover:brightness-110 text-white active:scale-95 shadow-orange-500/30'
                   : 'bg-slate-700 text-slate-400 cursor-not-allowed'
               }`}
